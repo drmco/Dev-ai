@@ -1,32 +1,22 @@
-# Dev AI — $0 deployment starter
+# Dev AI
 
-This build is designed so the **owner does not have to pay for AI requests**. The server uses a configurable OpenAI-compatible provider, with OpenRouter's `openrouter/free` as the default example. OpenRouter currently lists a free-model router at $0, but free availability and limits can change.
+Dev AI is an early-stage AI app-builder interface.
 
-## Important
-The app intentionally does **not** ship with a shared API key. Add your own provider key as an environment variable. That keeps the project public without exposing a secret in GitHub. Anyone can fork the repo and use their own provider key.
+## Current build
+- Responsive dark project workspace
+- Project brief creation and local browser saving
+- Cloudflare Worker deployment
+- Clear status that AI generation is not connected yet
 
-## Run on Android/Pydroid
-1. Extract the folder.
-2. Install packages: `pip install -r requirements.txt`
-3. For local HTTP testing, set `DEV_AI_SECURE_COOKIES=0`.
-4. Set `DEV_AI_API_KEY` if you want AI responses.
-5. Run `python app.py`.
+## Not implemented yet
+- AI model inference or code generation
+- Secure user authentication and owner/admin roles
+- Server-side credit accounting
+- Pro entitlements or checkout / UPI payments
 
-## Public hosting
-Upload the folder to GitHub and deploy it to a Python host that supports Flask/Gunicorn. Add the environment variables from `.env.example`. Use the host's HTTPS URL.
+Do not advertise AI generation, unlimited usage, or lifetime Pro as active until a model backend, cost controls, account security, and payment processing are implemented.
 
-## Features
-- account signup/login/logout
-- change password while logged in
-- per-user chat history
-- developer AI prompts
-- multi-language coding, including Luau/Roblox
-- code/debug/explain/refactor/convert workflows via prompting
-- plugin discovery (no automatic execution)
-- configurable app name/model/provider URL
+## Deploy
+The current interface is served by `worker.js` on Cloudflare Workers. The canonical UI is `index.html`. Keep the embedded `PAGE` in `worker.js` synchronized with `index.html` before deploying updates.
 
-## Limitations
-- Forgot-password is not included because it needs an email delivery flow.
-- The editor is currently a simple web text area rather than Monaco/Ace.
-- SQLite is used for the $0 starter. On hosts with ephemeral storage, users should switch to a persistent database.
-- A free AI model is still subject to provider rate limits; it is not unlimited.
+No provider API keys or database secrets belong in this public repository.
