@@ -17,10 +17,10 @@
  <button class="new" id="newProject">＋ &nbsp; New project</button>
  <div class="nav"><button class="active">⌂ &nbsp; Home</button><button id="projectsNav">▤ &nbsp; Projects</button><button id="templatesNav">▦ &nbsp; Templates</button></div>
  <div><div class="side-label">Recent projects</div><div class="recent" id="recent">No projects yet</div></div>
- <div class="side-bottom"><div class="plan"><strong>Free workspace</strong><small>AI generation is not connected yet.</small></div><button class="side-link" id="settings">⚙ &nbsp; Settings</button></div>
+ <div class="side-bottom"><div class="plan"><strong id="accountLabel">Free workspace</strong><small id="accountHint">Sign in to sync projects across devices.</small></div><button class="side-link" id="settings">⚙ &nbsp; Settings</button></div>
 </aside>
 <main>
- <header class="top"><div class="crumb">Workspace <span style="color:#536079">/</span> Home</div><div class="right"><span class="status">AI engine not connected</span><div class="avatar">D</div></div></header>
+ <header class="top"><div class="crumb">Workspace <span style="color:#536079">/</span> Home</div><div class="right"><span class="status">AI engine not connected</span><button id="authButton" class="build" style="padding:7px 12px">Sign in</button></div></header>
  <div class="content">
   <section class="hero">
    <div class="eyebrow">Your ideas, under construction</div>
@@ -45,9 +45,19 @@
 </div>
 <script>
 const $=s=>document.querySelector(s);
-const read=()=>{try{return JSON.parse(localStorage.getItem('devai-projects')||'[]')}catch{return[]}};
-function refresh(){const p=read();$('#recent').textContent=p.length?p.slice(-5).reverse().map(x=>'• '+x.name).join('\n'):'No projects yet'}
-function create(){const idea=$('#idea').value.trim();if(!idea){$('#idea').focus();return}const name=(idea.split(/[.!?\n]/)[0]||'Untitled project').slice(0,42);const p=read();p.push({name,brief:idea,created:new Date().toISOString()});localStorage.setItem('devai-projects',JSON.stringify(p));$('#projectName').textContent=name;$('#filetree').innerHTML='<div>▾ '+name.replace(/[<>&"]/g,'')+'</div><div style="padding-left:18px">▤ project-brief.md</div>';$('#workspace').style.display='grid';$('#workspace').scrollIntoView({behavior:'smooth',block:'center'});refresh()}
-$('#startBuild').addEventListener('click',create);$('#newProject').addEventListener('click',()=>{$('#idea').value='';$('#idea').focus();window.scrollTo({top:0,behavior:'smooth'})});$('#projectsNav').addEventListener('click',()=>{$('#workspace').style.display='grid';$('#workspace').scrollIntoView({behavior:'smooth'})});$('#templatesNav').addEventListener('click',()=>alert('Starter templates are being built.'));$('#settings').addEventListener('click',()=>alert('Account and owner settings will be enabled after secure authentication is connected.'));refresh();
-</script>
+const SUPABASE_URL='https://xxmujuzfdmdmprdnhrvf.supabase.co';
+const SUPABASE_KEY='sb_publishable_6M8RRB1J0ojyJLl1dcU8SA_Mbnd0fLx';
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+let currentUser=null, authMode='signin', projects=[];
+function setAuthMessage(t){$('#authMessage').textContent=t}
+function showAuth(){authMode='signin';$('#authTitle').textContent='Sign in to Dev AI';$('#authSubmit').textContent='Sign in';$('#authMode').textContent='Need an account? Sign up';$('#authModal').style.display='grid';setAuthMessage('')}
+function renderProjects(){const recent=$('#recent');recent.textContent=projects.length?projects.slice(0,5).map(p=>'• '+p.name).join('\\n'):'No projects yet';}
+async function loadProjects(){if(!currentUser){projects=[];renderProjects();return}const {data,error}=await db.from('projects').select('id,name,brief,created_at').order('created_at',{ascending:false});if(error){console.error(error);return}projects=data||[];renderProjects()}
+async function create(){const idea=$('#idea').value.trim();if(!idea){$('#idea').focus();return}if(!currentUser){showAuth();setAuthMessage('Sign in first to save your project.');return}const name=(idea.split(/[.!?\\n]/)[0]||'Untitled project').slice(0,42);const {data,error}=await db.from('projects').insert({user_id:currentUser.id,name,brief:idea}).select().single();if(error){alert('Could not save project: '+error.message);return}$('#projectName').textContent=name;$('#filetree').textContent='';const folder=document.createElement('div');folder.textContent='▾ '+name;const file=document.createElement('div');file.style.paddingLeft='18px';file.textContent='▤ project-brief.md';$('#filetree').append(folder,file);const preview=document.querySelector('.preview .empty');preview.querySelector('p').textContent=idea;$('#workspace').style.display='grid';$('#workspace').scrollIntoView({behavior:'smooth',block:'center'});await loadProjects()}
+$('#authButton').addEventListener('click',async()=>{if(currentUser){const {error}=await db.auth.signOut();if(error)alert(error.message)}else showAuth()});
+$('#authClose').addEventListener('click',()=>$('#authModal').style.display='none');
+$('#authMode').addEventListener('click',()=>{authMode=authMode==='signin'?'signup':'signin';$('#authTitle').textContent=authMode==='signin'?'Sign in to Dev AI':'Create your Dev AI account';$('#authSubmit').textContent=authMode==='signin'?'Sign in':'Create account';$('#authMode').textContent=authMode==='signin'?'Need an account? Sign up':'Already have an account? Sign in';$('#authPassword').autocomplete=authMode==='signin'?'current-password':'new-password';setAuthMessage('')});
+$('#authForm').addEventListener('submit',async e=>{e.preventDefault();const email=$('#authEmail').value.trim(),password=$('#authPassword').value;$('#authSubmit').disabled=true;setAuthMessage('Working…');let result;if(authMode==='signup')result=await db.auth.signUp({email,password});else result=await db.auth.signInWithPassword({email,password});$('#authSubmit').disabled=false;if(result.error){setAuthMessage(result.error.message);return}if(authMode==='signup'&&!result.data.session){setAuthMessage('Check your email to confirm your account, then sign in.');return}$('#authModal').style.display='none';});
+db.auth.onAuthStateChange(async(_event,session)=>{currentUser=session?.user||null;$('#authButton').textContent=currentUser?'Sign out':'Sign in';$('#accountLabel').textContent=currentUser?(currentUser.email||'Signed in'):'Free workspace';$('#accountHint').textContent=currentUser?'Projects sync to your account.':'Sign in to sync projects across devices.';await loadProjects()});
+$('#startBuild').addEventListener('click',create);$('#newProject').addEventListener('click',()=>{$('#idea').value='';$('#idea').focus();window.scrollTo({top:0,behavior:'smooth'})});$('#projectsNav').addEventListener('click',()=>{$('#workspace').style.display='grid';$('#workspace').scrollIntoView({behavior:'smooth'})});$('#templatesNav').addEventListener('click',()=>alert('Starter templates are being built.'));$('#settings').addEventListener('click',()=>alert('Account settings are coming soon.'));</script>
 </body></html>
