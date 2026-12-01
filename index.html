@@ -43,6 +43,8 @@
  </div>
 </main>
 </div>
+<div id="authModal" style="display:none;position:fixed;inset:0;background:#05070bdc;z-index:10;place-items:center;padding:18px"><section style="width:min(420px,100%);background:#101624;border:1px solid #303b52;border-radius:16px;padding:22px"><h2 id="authTitle" style="margin:0 0 8px">Sign in to Dev AI</h2><p style="color:#8792a8;font-size:13px">Your projects will sync to your account.</p><form id="authForm"><label style="display:block;margin:12px 0 5px;color:#aab5c9">Email</label><input id="authEmail" type="email" required autocomplete="email" style="width:100%;padding:11px;border:1px solid #303b52;border-radius:9px;background:#080d17;color:#fff"><label style="display:block;margin:12px 0 5px;color:#aab5c9">Password</label><input id="authPassword" type="password" required minlength="6" autocomplete="current-password" style="width:100%;padding:11px;border:1px solid #303b52;border-radius:9px;background:#080d17;color:#fff"><p id="authMessage" style="min-height:18px;color:#d8c6a5;font-size:12px"></p><button class="build" style="width:100%" id="authSubmit">Sign in</button></form><button id="authMode" class="side-link" style="margin-top:10px">Need an account? Sign up</button><button id="authClose" class="side-link" style="float:right;margin-top:10px">Close</button></section></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.0/dist/umd/supabase.min.js"></script>
 <script>
 const $=s=>document.querySelector(s);
 const SUPABASE_URL='https://xxmujuzfdmdmprdnhrvf.supabase.co';
