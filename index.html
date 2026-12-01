@@ -1,1 +1,53 @@
-<!doctype html><html><head><meta name=viewport content="width=device-width,initial-scale=1"><title>{{app_name}}</title><link rel=stylesheet href=/static/style.css></head><body><header><b>{{app_name}}</b><form action=/logout method=post><input type=hidden name=csrf value="{{csrf_token}}"><button>Log out</button></form></header><div class=layout><aside><button id=new>+ New chat</button><div id=chats></div><hr><details><summary>Change password</summary><input id=old type=password placeholder=Current><input id=nw type=password placeholder=New><button id=cp>Change</button><small id=cpm></small></details></aside><main><div id=messages class=messages></div><div class=compose><textarea id=input placeholder="Ask for code, debugging, Luau, Python, JS, C++, etc."></textarea><button id=send>Send</button></div></main></div><script>window.CSRF={{csrf_token|tojson}}</script><script src=/static/app.js></script></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#080a10"><meta name="description" content="Dev AI — turn ideas into projects.">
+<title>Dev AI — Build anything</title>
+<style>
+:root{color-scheme:dark;--bg:#080a10;--panel:#0e111b;--panel2:#121725;--line:#222a3a;--text:#edf1fa;--muted:#8792a8;--blue:#82aaff;--violet:#9c8cff;--green:#7ee0bd}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 80% -10%,#1c2140 0,transparent 38%),var(--bg);color:var(--text);font:14px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif}button,input,textarea{font:inherit}button{cursor:pointer}.app{min-height:100vh;display:grid;grid-template-columns:248px minmax(0,1fr)}aside{border-right:1px solid var(--line);background:#0b0e16d9;padding:18px 14px;display:flex;flex-direction:column;gap:20px}.brand{display:flex;align-items:center;gap:10px;padding:4px 8px;font-size:17px;font-weight:750;letter-spacing:-.5px}.logo{width:30px;height:30px;border-radius:10px;background:linear-gradient(135deg,#9d8cff,#67b7ff);display:grid;place-items:center;color:#101321;font-weight:900}.new{width:100%;padding:11px;border:1px solid #3b4c6d;background:#192238;color:#e8efff;border-radius:11px;text-align:left}.nav{display:grid;gap:5px}.nav button,.side-link{border:0;background:transparent;color:var(--muted);padding:9px 11px;text-align:left;border-radius:9px}.nav button.active,.nav button:hover{background:#171e2d;color:var(--text)}.side-label{font-size:10px;letter-spacing:1.4px;color:#67748d;padding:0 10px 5px;text-transform:uppercase}.recent{color:var(--muted);font-size:12px;padding:8px 10px}.side-bottom{margin-top:auto;border-top:1px solid var(--line);padding-top:14px}.plan{border:1px solid #28334a;border-radius:12px;padding:12px;background:#101726}.plan strong{display:block;font-size:12px}.plan small{color:var(--muted)}main{min-width:0;display:flex;flex-direction:column;min-height:100vh}.top{height:62px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 26px}.crumb{color:var(--muted);font-size:13px}.right{display:flex;align-items:center;gap:10px}.status{font-size:11px;color:#e9c68b;background:#342a1a;border:1px solid #55452a;padding:5px 9px;border-radius:99px}.avatar{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:#202a40;color:#c5d5ff;font-weight:700}.content{width:min(1120px,100%);margin:0 auto;padding:42px 30px 60px}.hero{text-align:center;margin:38px auto 30px;max-width:700px}.eyebrow{color:var(--blue);font-size:11px;letter-spacing:2px;text-transform:uppercase;font-weight:700}.hero h1{font-size:clamp(32px,5vw,54px);line-height:1.08;letter-spacing:-2px;margin:14px 0}.gradient{background:linear-gradient(90deg,#b8aaff,#8ccaff 60%,#8de3cf);-webkit-background-clip:text;background-clip:text;color:transparent}.hero p{color:var(--muted);font-size:15px;margin:0 auto;max-width:570px}.prompt{margin:30px auto 0;max-width:790px;border:1px solid #35425c;background:linear-gradient(145deg,#111827,#0d121e);border-radius:18px;padding:14px;box-shadow:0 20px 70px #0006}.prompt textarea{width:100%;min-height:100px;resize:vertical;background:transparent;border:0;outline:0;color:var(--text);font-size:15px;padding:8px}.prompt textarea::placeholder{color:#66738a}.prompt-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;border-top:1px solid var(--line);padding-top:12px}.hint{color:#71809a;font-size:11px}.build{border:0;border-radius:10px;padding:10px 16px;color:#0b1020;font-weight:750;background:linear-gradient(110deg,#b7aaff,#87c9ff)}.section-head{display:flex;justify-content:space-between;align-items:center;margin:42px 0 14px}.section-head h2{font-size:14px;margin:0}.section-head span{color:var(--muted);font-size:11px}.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.card{border:1px solid var(--line);background:#0e131f;border-radius:14px;padding:16px;min-height:130px}.card-icon{width:34px;height:34px;border-radius:10px;background:#1a2740;display:grid;place-items:center;margin-bottom:13px;color:#a9c8ff}.card strong{display:block;font-size:13px}.card p{color:var(--muted);font-size:12px;margin:5px 0 0}.notice{margin-top:24px;border:1px solid #4a3b27;background:#1e1912;color:#d8c6a5;padding:12px 14px;border-radius:12px;font-size:12px}.workspace{display:none;grid-template-columns:minmax(240px, .8fr) minmax(0,1.2fr);gap:14px;margin-top:28px}.pane{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#0c111b;min-height:300px}.pane-head{padding:11px 14px;border-bottom:1px solid var(--line);font-size:12px;color:#b7c3d8;display:flex;justify-content:space-between}.filetree{padding:14px;color:#9daac1;font:12px ui-monospace,monospace}.filetree div{padding:5px 0}.preview{padding:24px;color:#aab5c9}.preview h3{color:#eef2fa}.preview .empty{border:1px dashed #303b51;border-radius:12px;padding:35px;text-align:center;color:#78859d}.footer{color:#66728a;text-align:center;font-size:11px;margin-top:44px}
+@media(max-width:760px){.app{grid-template-columns:1fr}aside{display:none}.top{padding:0 16px}.content{padding:22px 16px 42px}.hero{margin:34px auto 20px}.cards{grid-template-columns:1fr}.workspace{grid-template-columns:1fr}.status{font-size:10px}}
+</style>
+</head>
+<body>
+<div class="app">
+<aside>
+ <div class="brand"><span class="logo">D</span> dev ai</div>
+ <button class="new" id="newProject">＋ &nbsp; New project</button>
+ <div class="nav"><button class="active">⌂ &nbsp; Home</button><button id="projectsNav">▤ &nbsp; Projects</button><button id="templatesNav">▦ &nbsp; Templates</button></div>
+ <div><div class="side-label">Recent projects</div><div class="recent" id="recent">No projects yet</div></div>
+ <div class="side-bottom"><div class="plan"><strong>Free workspace</strong><small>AI generation is not connected yet.</small></div><button class="side-link" id="settings">⚙ &nbsp; Settings</button></div>
+</aside>
+<main>
+ <header class="top"><div class="crumb">Workspace <span style="color:#536079">/</span> Home</div><div class="right"><span class="status">AI engine not connected</span><div class="avatar">D</div></div></header>
+ <div class="content">
+  <section class="hero">
+   <div class="eyebrow">Your ideas, under construction</div>
+   <h1>What are we <span class="gradient">building today?</span></h1>
+   <p>Describe a website, app, or tool. Start a project, shape the interface, and keep your code in one workspace.</p>
+   <div class="prompt"><textarea id="idea" placeholder="Build a modern portfolio website with a dark theme, projects grid, and contact page..."></textarea><div class="prompt-foot"><span class="hint">Website · Web app · Tool</span><button class="build" id="startBuild">Create project ↗</button></div></div>
+  </section>
+  <div class="section-head"><h2>Start with a direction</h2><span>Choose a project type</span></div>
+  <div class="cards">
+   <article class="card"><div class="card-icon">◫</div><strong>Website</strong><p>Landing pages, portfolios, and business sites.</p></article>
+   <article class="card"><div class="card-icon">⌘</div><strong>Web application</strong><p>Dashboards, utilities, and interactive products.</p></article>
+   <article class="card"><div class="card-icon">⌁</div><strong>Developer tool</strong><p>Small tools, code playgrounds, and workflows.</p></article>
+  </div>
+  <div class="workspace" id="workspace">
+   <section class="pane"><div class="pane-head"><span>PROJECT FILES</span><span id="projectName">Untitled</span></div><div class="filetree" id="filetree"><div>▾ project</div><div style="padding-left:18px">▤ README.md</div></div></section>
+   <section class="pane"><div class="pane-head"><span>PREVIEW</span><span>Local draft</span></div><div class="preview"><div class="empty"><h3>Project workspace created</h3><p>Your project brief is saved in this browser. AI code generation will appear here once a model backend is connected.</p></div></div></section>
+  </div>
+  <div class="notice"><strong>Build status:</strong> This is the first frontend build. It can create and save local project briefs, but it does not generate AI code yet. A model needs compute to run; this version will not pretend that a free model is connected or promise unlimited generation.</div>
+  <div class="footer">dev ai · Early access build · Your ideas stay yours</div>
+ </div>
+</main>
+</div>
+<script>
+const $=s=>document.querySelector(s);
+const read=()=>{try{return JSON.parse(localStorage.getItem('devai-projects')||'[]')}catch{return[]}};
+function refresh(){const p=read();$('#recent').textContent=p.length?p.slice(-5).reverse().map(x=>'• '+x.name).join('\n'):'No projects yet'}
+function create(){const idea=$('#idea').value.trim();if(!idea){$('#idea').focus();return}const name=(idea.split(/[.!?\n]/)[0]||'Untitled project').slice(0,42);const p=read();p.push({name,brief:idea,created:new Date().toISOString()});localStorage.setItem('devai-projects',JSON.stringify(p));$('#projectName').textContent=name;$('#filetree').innerHTML='<div>▾ '+name.replace(/[<>&"]/g,'')+'</div><div style="padding-left:18px">▤ project-brief.md</div>';$('#workspace').style.display='grid';$('#workspace').scrollIntoView({behavior:'smooth',block:'center'});refresh()}
+$('#startBuild').addEventListener('click',create);$('#newProject').addEventListener('click',()=>{$('#idea').value='';$('#idea').focus();window.scrollTo({top:0,behavior:'smooth'})});$('#projectsNav').addEventListener('click',()=>{$('#workspace').style.display='grid';$('#workspace').scrollIntoView({behavior:'smooth'})});$('#templatesNav').addEventListener('click',()=>alert('Starter templates are being built.'));$('#settings').addEventListener('click',()=>alert('Account and owner settings will be enabled after secure authentication is connected.'));refresh();
+</script>
+</body></html>
