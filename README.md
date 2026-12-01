@@ -1,22 +1,35 @@
 # Dev AI
 
-Dev AI is an early-stage AI app-builder interface.
+Dev AI is an early-access project workspace for building websites, web apps, and developer tools.
 
-## Current build
-- Responsive dark project workspace
-- Project brief creation and local browser saving
+## Working now
+- Responsive dark frontend
+- Email/password sign-up and sign-in through Supabase Auth
+- Cloud-saved project briefs in the user's account
+- Per-user row-level security for project data
+- User profile creation on sign-up
+- Private role, credit, and entitlement tables reserved for trusted server-side operations
 - Cloudflare Worker deployment
-- Clear status that AI generation is not connected yet
 
-## Not implemented yet
+## Not implemented
 - AI model inference or code generation
-- Secure user authentication and owner/admin roles
-- Server-side credit accounting
-- Pro entitlements or checkout / UPI payments
+- Server-side daily credit issuance/consumption
+- Owner bootstrap and owner-only admin management
+- Pro purchase, lifetime entitlement activation, or payment processing
+- Production privacy/terms pages, account deletion workflow, and full operational monitoring
 
-Do not advertise AI generation, unlimited usage, or lifetime Pro as active until a model backend, cost controls, account security, and payment processing are implemented.
+The UI must not claim AI generation, 10,000 usable daily credits, unlimited owner credits, or lifetime Pro as active until the corresponding server-side features are implemented and tested. A model backend needs compute; do not promise unlimited generation at zero cost.
 
-## Deploy
-The current interface is served by `worker.js` on Cloudflare Workers. The canonical UI is `index.html`. Keep the embedded `PAGE` in `worker.js` synchronized with `index.html` before deploying updates.
+## Security notes
+- The browser uses only the Supabase publishable key. Never put a service-role key, database password, or payment secret in this repository.
+- Project rows are protected by RLS and scoped to the signed-in user.
+- Role, credit, and entitlement tables are in the private schema and have no client access policies.
+- The first owner must be assigned through a trusted server-side/admin operation after the owner account exists. Never add a public owner-registration flow.
 
-No provider API keys or database secrets belong in this public repository.
+## Deployment
+- Frontend source: `index.html`
+- Cloudflare Worker entrypoint: `worker.js`
+- Keep the embedded `PAGE` in `worker.js` synchronized with `index.html` before deploying.
+- Supabase project ref: `xxmujuzfdmdmprdnhrvf`
+
+No provider secrets belong in this public repository.
